@@ -37,6 +37,7 @@ const catalog=[
 {id:'m-typing',name:'Tipp-Rennen',cat:'Multiplayer',tags:['Multiplayer', 'Geschick'],emoji:'⌨️',desc:'Tippe den Satz schneller als die anderen.',colors:['#0f3a4a','#2aa0b0'],src:'mp',start:'typing',mp:{min:2,max:6,solo:3},isNew:true},
 {id:'m-potato',name:'Heiße Kartoffel',cat:'Multiplayer',tags:['Multiplayer', 'Action'],emoji:'💣',desc:'Wirf die Bombe weiter, bevor sie platzt.',colors:['#5a2a0f','#e0742a'],src:'mp',start:'potato',mp:{min:3,max:6,solo:4},isNew:true},
 {id:'m-memory',name:'Memory-Duell',cat:'Multiplayer',tags:['Multiplayer', 'Puzzle'],emoji:'🃏',desc:'Finde mehr Paare als deine Gegner.',colors:['#2a1a5a','#7a5ae0'],src:'mp',start:'memoryduel',mp:{min:2,max:4,solo:2},isNew:true},
+{id:'m-arsenal',name:'Poly Arsenal',cat:'Multiplayer',tags:['Multiplayer','3D','Action'],emoji:'🔫',desc:'3D-Ego-Shooter mit Shop, Granaten und Online-Code.',colors:['#4a1a14','#e0603a'],src:'ars',mp:{min:1,max:8,solo:1,live:true},isNew:true},
 {id:'d-arena',name:'Arena-Flucht',cat:'3D',tags:['3D', 'Action'],emoji:'🧊',desc:'Münzen sammeln, Würfeln entkommen.',colors:['#1a4a30','#3aa86a'],src:'a3d',start:'arena'},
 {id:'poly',name:'Poly Rush',cat:'Rennen',tags:['Rennen', '3D'],emoji:'🏁',desc:'Low-Poly-Zeitfahren auf 3 Strecken.',colors:['#4a2418','#d0643a'],src:'poly'},
 {id:'p-cookie',name:'Keks-Klicker',cat:'Geschick',tags:['Geschick'],emoji:'🍪',desc:'Klick den Keks, kauf Upgrades.',colors:['#5a3a1a','#c48a3a'],src:'pa',start:'cookie',retro:true},
@@ -97,10 +98,10 @@ function cleanup(){TMR.forEach(function(t){clearInterval(t);clearTimeout(t)});TM
 function closeGame(){if(typeof leaveNet=='function')leaveNet();cleanup();endPlay();document.body.classList.remove('playing');bgSet();$('#overlay').classList.remove('open');$('#stage').className='stage';$('#stage').innerHTML='';current=null;render()}
 var INJ='(function(){var r=window.requestAnimationFrame.bind(window),ov=null;window.requestAnimationFrame=function(cb){return r(function(t){if(window.__pz)window.requestAnimationFrame(cb);else cb(t)})};'+
 'function pz(v){window.__pz=v;if(v&&!ov&&document.body){ov=document.createElement("div");ov.style.cssText="position:fixed;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:rgba(6,9,16,.74);color:#fff;font:800 26px system-ui,sans-serif;z-index:2147483647;cursor:pointer;text-align:center";ov.textContent="⏸ Pause – klicken oder P drücken";ov.onclick=function(){pz(false)};document.body.appendChild(ov)}else if(!v&&ov){ov.remove();ov=null}}window.__pzf=pz;'+
-'addEventListener("keydown",function(e){var nb=window.__nobs;if((e.code=="Digit0"||e.code=="Numpad0")&&(!nb||e.ctrlKey)){e.stopImmediatePropagation();e.preventDefault();parent.postMessage({pp:1,k:"panic"},"*")}else if((e.code=="Backspace"&&!nb)||e.code=="Escape"){e.stopImmediatePropagation();e.preventDefault();parent.postMessage({pp:1,k:"close"},"*")}else if(e.code=="KeyP"&&!e.repeat&&!nb){pz(!window.__pz)}},true);'+
+'addEventListener("keydown",function(e){var nb=window.__nobs,sh=window.__shoot;if((e.code=="Digit0"||e.code=="Numpad0")&&(!nb||e.ctrlKey)){try{document.exitPointerLock()}catch(x){}e.stopImmediatePropagation();e.preventDefault();parent.postMessage({pp:1,k:"panic"},"*")}else if((e.code=="Backspace"&&!nb&&!sh)||(e.code=="Escape"&&!sh)){e.stopImmediatePropagation();e.preventDefault();parent.postMessage({pp:1,k:"close"},"*")}else if(e.code=="KeyP"&&!e.repeat&&!nb&&!sh){pz(!window.__pz)}},true);'+
 'addEventListener("blur",function(){pz(true)});'+
 'try{if(parent.__frameInit)parent.__frameInit(window)}catch(e){}})();';
-var FILES={mp:'games/multi.html',a3d:'games/arcade-3d.html',pa:'games/pausen-arcade.html',poly:'games/poly-rush.html',ns:'games/neon-survivor.html',tk:'games/turbo-kick.html'};
+var FILES={ars:'games/arsenal.html',mp:'games/multi.html',a3d:'games/arcade-3d.html',pa:'games/pausen-arcade.html',poly:'games/poly-rush.html',ns:'games/neon-survivor.html',tk:'games/turbo-kick.html'};
 function mountFrame(gm,s){
   var f=document.createElement('iframe'),url=FILES[gm.src],done=false;f.title=gm.name;f.setAttribute('allow','fullscreen');
   frameEl=f;s.className='stage';s.innerHTML='<div class="gamebox"><p>Lade …</p></div>';
@@ -241,7 +242,7 @@ var __paused=false,__locked=true;
 function panic(){
   var f=document.getElementById('fake'),fr=(typeof frameEl!=='undefined'&&frameEl&&frameEl.contentWindow)?frameEl.contentWindow:null;
   if(f.style.display==='block'){f.style.display='none';__paused=false;document.title='PixelPlay – Spiele';return}
-  try{window.open('https://gossau.escola.ch/escola/login','_blank')}catch(e){}
+  try{var pu=window.panicUrl?panicUrl():'';if(pu)window.open(pu,'_blank')}catch(e){}
   f.style.display='block';__paused=true;document.title='Notentabelle - Dokumente';if(fr&&fr.__pzf)fr.__pzf(true);
 }
 (function(){
@@ -271,14 +272,14 @@ function panic(){
   window.addEventListener('keyup',function(e){if(__locked)e.stopImmediatePropagation()},true);
   window.addEventListener('keydown',function(e){
     if(__locked)return;
-    if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
+    if(e.target&&(/INPUT|TEXTAREA/.test(e.target.tagName)||e.target.isContentEditable||(e.target.closest&&e.target.closest('[contenteditable]'))))return;
     if(e.code=='Digit0'||e.code=='Numpad0'){panic();return}
     if(e.key=='Escape'&&document.getElementById('overlay').classList.contains('open'))closeGame();
   });
   document.getElementById('panicBtn').onclick=panic;
   var lt=0;
   window.addEventListener('pointerup',function(e){
-    var t=e.target;if(!t||!t.closest||!t.closest('#fake'))return;
+    var t=e.target;if(!t||!t.closest||!t.closest('#fake'))return;if(t.closest('[contenteditable]'))return;
     var n=Date.now();if(n-lt<450){panic();lt=0}else lt=n;
   });
 })();

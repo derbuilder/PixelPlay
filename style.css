@@ -152,3 +152,24 @@ body[data-dev=tablet] .overlay{padding:8px}
 .qr img{width:176px;height:176px;image-rendering:pixelated;border-radius:12px;background:#fff;padding:6px}
 .vid{background:#000;border-radius:14px;overflow:hidden;margin:8px 0}.vid video{width:100%;display:block;max-height:48vh;object-fit:cover}
 .bigbtn.scan{flex:0 0 56px;padding:0;font-size:22px}
+
+/* ===== Panic-Ansicht: Notentabelle ===== */
+#fake{background:#f3f5f8;color:#1c2a3a;font-family:"Segoe UI",Arial,sans-serif}
+.sc-head{display:flex;align-items:center;gap:22px;background:#12497f;color:#fff;padding:0 22px;height:54px;flex-wrap:wrap}
+.sc-logo{font-size:22px;font-weight:800;letter-spacing:.5px}
+.sc-nav{display:flex;gap:4px;flex:1;overflow-x:auto}.sc-nav a{padding:17px 12px;font-size:14px;color:#cfe0f5;white-space:nowrap}.sc-nav a.on{color:#fff;border-bottom:3px solid #ffb81c}
+.sc-user{font-size:13px;color:#cfe0f5}
+.sc-main{max-width:980px;margin:0 auto;padding:22px 16px 60px}
+.sc-main h2{margin:0;font-size:24px;color:#12497f}.sc-sub{color:#5b6b7c;margin:2px 0 16px;font-size:14px}
+.sc-wrap{overflow-x:auto;background:#fff;border:1px solid #d5dde6;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.sc-t{width:100%;border-collapse:collapse;font-size:14.5px;min-width:620px}
+.sc-t th,.sc-t td{padding:10px 12px;text-align:center;border-bottom:1px solid #e6ebf1}
+.sc-t thead th{background:#eaf0f7;color:#12497f;font-size:12.5px;text-transform:uppercase;letter-spacing:.4px}
+.sc-t tbody th{text-align:left;font-weight:600}
+.sc-t td.gc{cursor:text;outline:none}.sc-t td.gc:focus{background:#fff6d6;box-shadow:inset 0 0 0 2px #ffb81c}
+.sc-t td.av{color:#5b6b7c}.sc-t td.zn{font-weight:800}
+.sc-t .g{color:#1a8f3c}.sc-t .o{color:#c77700}.sc-t .r{color:#cc2a2a}
+.sc-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0}
+.sc-box div{background:#fff;border:1px solid #d5dde6;border-radius:10px;padding:12px 14px}
+.sc-box span{display:block;font-size:12px;color:#5b6b7c;margin-bottom:3px}.sc-box b{font-size:20px}.sc-box b.g{color:#1a8f3c}.sc-box b.r{color:#cc2a2a}
+.sc-note{font-size:12.5px;color:#6b7b8c}

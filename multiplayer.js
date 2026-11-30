@@ -16,6 +16,7 @@ function gameById(id){return catalog.find(function(g){return g.id===id})}
 
 /* ---- Modus wählen ---- */
 function openMode(g){
+  if(g.mp&&g.mp.live){startLive(g);return}
   mod('<div class="mem">'+g.emoji+'</div><h2>'+g.name+'</h2><p>'+g.desc+'</p><div class="mrow"><button class="bigbtn" id="mSolo">👤 Einzelspieler<small>gegen Bots</small></button><button class="bigbtn alt" id="mMulti">👥 Mehrspieler<small>mit Freunden, Lobby-Code</small></button></div><button class="ghost" id="mX">Abbrechen</button>');
   $('#mSolo').onclick=function(){startSolo(g)};
   $('#mMulti').onclick=function(){openMulti(g)};
@@ -83,10 +84,17 @@ function broadcastLobby(){
 function onGuest(c){
   c.on('data',function(m){
     if(m.k=='hello'){
-      if(!NET||NET.started||NET.players.length>=NET.game.mp.max){try{c.send({k:'full'})}catch(e){}setTimeout(function(){try{c.close()}catch(e){}},300);return}
+      var live=NET&&NET.live,slot=-1;
+      if(live){for(var q=0;q<NET.players.length;q++)if(NET.players[q].free){slot=q;break}if(slot<0&&NET.players.length<NET.game.mp.max)slot=NET.players.length}
+      if(!NET||(live?slot<0:(NET.started||NET.players.length>=NET.game.mp.max))){try{c.send({k:'full'})}catch(e){}setTimeout(function(){try{c.close()}catch(e){}},300);return}
       var nm=String(m.name||'Gast').slice(0,14),base=nm,k=2;
       while(names().indexOf(nm)>=0)nm=base+' '+(k++);
-      NET.players.push({name:nm,conn:c});broadcastLobby();
+      if(live){
+        var ent={name:nm,conn:c};if(slot<NET.players.length)NET.players[slot]=ent;else NET.players.push(ent);
+        if(PPNet)PPNet.players[slot]={name:nm};
+        c.send({k:'start',game:NET.game.id,players:names(),me:slot,live:1});
+        if(PPNet&&PPNet._join)PPNet._join(slot,nm);
+      }else{NET.players.push({name:nm,conn:c});broadcastLobby()}
     }else if(m.k=='ready'){NET.ready[slotOf(c)]=1;checkReady()}
     else if(m.k=='g'&&PPNet&&PPNet._hs){var s=slotOf(c);if(s>=0)PPNet._hs(m.m,s)}
   });
@@ -94,6 +102,7 @@ function onGuest(c){
 }
 function dropGuest(c){
   if(!NET)return;var i=slotOf(c);if(i<0)return;
+  if(NET.live){NET.players[i]={name:'',conn:null,free:1};if(PPNet){if(PPNet._leave)PPNet._leave(i);PPNet.players[i]={name:'',free:1}}return}
   if(NET.started){NET.players[i].conn=null;if(PPNet&&PPNet.players[i])PPNet.players[i].bot=1;NET.ready[i]=1;checkReady()}
   else{NET.players.splice(i,1);broadcastLobby()}
 }
@@ -197,4 +206,27 @@ function openScan(){
       },180)};
     }).catch(function(e){mErr('Kamera nicht verfügbar: '+(e&&e.name=='NotAllowedError'?'Zugriff verweigert. Erlaube die Kamera für diese Seite.':(e&&e.name)||'unbekannter Fehler'))});
   },function(){mErr('Der Scanner konnte nicht geladen werden.')});
+}
+
+/* ---- Live-Spiel: sofort im Spiel, Code oben, Beitritt und Austritt jederzeit ---- */
+function startLive(g){
+  var nm=pname();
+  PPNet={mode:'live',host:true,me:0,live:true,code:'',err:'',players:[{name:nm}],_hs:null,_cl:null,_join:null,_leave:null,
+    toHost:function(m){if(this._hs)this._hs(m,0)},
+    toAll:function(m){if(!NET)return;NET.players.forEach(function(p){if(p&&p.conn&&p.conn.open)p.conn.send({k:'g',m:m})})},
+    onHost:function(f){this._hs=f},onClient:function(f){this._cl=f}};
+  modClose();launch(g.id,true);
+  peerLib(function(){
+    (function tryC(n){
+      var code=String(10000+Math.floor(Math.random()*90000)),p=new Peer('ppxl-'+code),done=0;
+      var to=setTimeout(function(){if(!done){done=1;if(PPNet)PPNet.err='Vermittlungsserver nicht erreichbar';try{p.destroy()}catch(e){}}},15000);
+      p.on('error',function(e){if(done)return;clearTimeout(to);if(e.type=='unavailable-id'&&n<6){done=1;try{p.destroy()}catch(x){}tryC(n+1)}else{done=1;if(PPNet)PPNet.err=MPERR[e.type]||String(e.type)}});
+      p.on('open',function(){
+        if(done)return;done=1;clearTimeout(to);
+        if(!PPNet||PPNet.mode!='live'){try{p.destroy()}catch(e){}return}
+        NET={peer:p,code:code,isHost:true,game:g,players:[{name:nm,conn:null}],started:1,launched:1,ready:{},live:true};
+        PPNet.code=code;p.on('connection',onGuest);
+      });
+    })(0);
+  },function(){if(PPNet)PPNet.err='Bibliothek konnte nicht geladen werden'});
 }

@@ -20,6 +20,7 @@
 <div class="settings" id="settings">
   <b>Farbe</b><div id="swatches"></div>
   <label><input type="checkbox" id="bgToggle"> Hintergrund-Animation</label>
+  <label class="lbl" style="display:block;margin-top:10px">Panic-Link (Schola)</label><input class="inp" id="panicUrl" placeholder="z. B. schola.ch" style="margin-bottom:10px">
   <button class="ghost" id="resetStats">Statistik &amp; Rekorde löschen</button>
 </div>
 <main>
@@ -48,34 +49,12 @@
   <div class="footer">PixelPlay · alle Spiele laufen direkt im Browser · Wetter von Open-Meteo.com<br>Tasten: <b>/</b> Suche · <b>P</b> Pause · <b>0</b> Panic · <b>Backspace</b> Spiel schließen</div>
 </main>
 <div id="fake">
-  <div class="bar">
-    <b>Dokumente</b> &nbsp; Notentabelle.docx &nbsp; Datei Bearbeiten Ansicht Einfügen
-  </div>
-  <div class="page">
-    <h3>Notentabelle</h3>
-
-    <p>1. Mathe<br>
-      - 4.5<br>
-      - 5.8<br>
-      - 3.9<br>
-      - 4.6<br>
-      - 5.4
-    </p>
-
-    <p>2. Deutsch<br>
-      - 4.0<br>
-      - 5.0<br>
-      - 5.8<br>
-      - 4.9<br>
-      - 5.2
-    </p>
-
-    <p>3. Franz<br>
-      - 5.6<br>
-      - 6.0<br>
-      - 5.9<br>
-      - 4.8
-    </p>
+  <div class="sc-head"><div class="sc-logo">Schola</div><nav class="sc-nav"><a>Übersicht</a><a>Stundenplan</a><a class="on">Noten</a><a>Absenzen</a><a>Mitteilungen</a></nav><div class="sc-user">M. Muster · Klasse 2b</div></div>
+  <div class="sc-main">
+    <h2>Notenübersicht</h2><div class="sc-sub">Semester 1 · Schuljahr 2026/27</div>
+    <div class="sc-wrap"><table class="sc-t"><thead><tr><th>Fach</th><th>Prüfung 1</th><th>Prüfung 2</th><th>Prüfung 3</th><th>Prüfung 4</th><th>Durchschnitt</th><th>Zeugnisnote</th></tr></thead><tbody id="scB"></tbody></table></div>
+    <div class="sc-box" id="scBox"></div>
+    <div class="sc-note">Noten von 1 (tiefste) bis 6 (beste). Zeugnisnoten werden auf halbe Noten gerundet. Zum Ändern einer Note anklicken.</div>
   </div>
 </div>
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Spiel">
@@ -88,5 +67,6 @@
 <script src="app.js"></script>
 <script src="multiplayer.js"></script>
 <script src="responsive.js"></script>
+<script src="notes.js"></script>
 </body>
 </html>
