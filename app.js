@@ -38,6 +38,7 @@ const catalog=[
 {id:'m-potato',name:'Heiße Kartoffel',cat:'Multiplayer',tags:['Multiplayer', 'Action'],emoji:'💣',desc:'Wirf die Bombe weiter, bevor sie platzt.',colors:['#5a2a0f','#e0742a'],src:'mp',start:'potato',mp:{min:3,max:6,solo:4},isNew:true},
 {id:'m-memory',name:'Memory-Duell',cat:'Multiplayer',tags:['Multiplayer', 'Puzzle'],emoji:'🃏',desc:'Finde mehr Paare als deine Gegner.',colors:['#2a1a5a','#7a5ae0'],src:'mp',start:'memoryduel',mp:{min:2,max:4,solo:2},isNew:true},
 {id:'m-arsenal',name:'Poly Arsenal',cat:'Multiplayer',tags:['Multiplayer','3D','Action'],emoji:'🔫',desc:'3D-Ego-Shooter mit Shop, Granaten und Online-Code.',colors:['#4a1a14','#e0603a'],src:'ars',mp:{min:1,max:8,solo:1,live:true},isNew:true},
+{id:'m-blitz',name:'Blitz Arena',cat:'Multiplayer',tags:['Multiplayer','3D','Action'],emoji:'💥',desc:'Godot-3D-Shooter für bis zu 6 Spieler: Jeder gegen jeden, Teams oder Koop gegen Roboter.',colors:['#10264a','#2ad0e0'],src:'gd',direct:true,isNew:true},
 {id:'d-arena',name:'Arena-Flucht',cat:'3D',tags:['3D', 'Action'],emoji:'🧊',desc:'Münzen sammeln, Würfeln entkommen.',colors:['#1a4a30','#3aa86a'],src:'a3d',start:'arena'},
 {id:'poly',name:'Poly Rush',cat:'Rennen',tags:['Rennen', '3D'],emoji:'🏁',desc:'Low-Poly-Zeitfahren auf 3 Strecken.',colors:['#4a2418','#d0643a'],src:'poly'},
 {id:'p-cookie',name:'Keks-Klicker',cat:'Geschick',tags:['Geschick'],emoji:'🍪',desc:'Klick den Keks, kauf Upgrades.',colors:['#5a3a1a','#c48a3a'],src:'pa',start:'cookie',retro:true},
@@ -99,12 +100,18 @@ function closeGame(){if(typeof leaveNet=='function')leaveNet();cleanup();endPlay
 var INJ='(function(){var r=window.requestAnimationFrame.bind(window),ov=null;window.requestAnimationFrame=function(cb){return r(function(t){if(window.__pz)window.requestAnimationFrame(cb);else cb(t)})};'+
 'function pz(v){window.__pz=v;if(v&&!ov&&document.body){ov=document.createElement("div");ov.style.cssText="position:fixed;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:rgba(6,9,16,.74);color:#fff;font:800 26px system-ui,sans-serif;z-index:2147483647;cursor:pointer;text-align:center";ov.textContent="⏸ Pause – klicken oder P drücken";ov.onclick=function(){pz(false)};document.body.appendChild(ov)}else if(!v&&ov){ov.remove();ov=null}}window.__pzf=pz;'+
 'addEventListener("keydown",function(e){var nb=window.__nobs,sh=window.__shoot;if((e.code=="Digit0"||e.code=="Numpad0")&&(!nb||e.ctrlKey)){try{document.exitPointerLock()}catch(x){}e.stopImmediatePropagation();e.preventDefault();parent.postMessage({pp:1,k:"panic"},"*")}else if((e.code=="Backspace"&&!nb&&!sh)||(e.code=="Escape"&&!sh)){e.stopImmediatePropagation();e.preventDefault();parent.postMessage({pp:1,k:"close"},"*")}else if(e.code=="KeyP"&&!e.repeat&&!nb&&!sh){pz(!window.__pz)}},true);'+
-'addEventListener("blur",function(){pz(true)});'+
+'addEventListener("blur",function(){if(!window.__live)pz(true)});'+
 'try{if(parent.__frameInit)parent.__frameInit(window)}catch(e){}})();';
-var FILES={ars:'games/arsenal.html',mp:'games/multi.html',a3d:'games/arcade-3d.html',pa:'games/pausen-arcade.html',poly:'games/poly-rush.html',ns:'games/neon-survivor.html',tk:'games/turbo-kick.html'};
+var FILES={gd:'games/blitz-arena/index.html',ars:'games/arsenal.html',mp:'games/multi.html',a3d:'games/arcade-3d.html',pa:'games/pausen-arcade.html',poly:'games/poly-rush.html',ns:'games/neon-survivor.html',tk:'games/turbo-kick.html'};
 function mountFrame(gm,s){
   var f=document.createElement('iframe'),url=FILES[gm.src],done=false;f.title=gm.name;f.setAttribute('allow','fullscreen');
   frameEl=f;s.className='stage';s.innerHTML='<div class="gamebox"><p>Lade …</p></div>';
+  if(gm.direct){
+    /* Godot-Spiele laden weitere Dateien (.wasm, .pck) relativ zu ihrer eigenen Seite und brauchen deshalb eine echte Adresse */
+    s.className='stage frame';s.innerHTML='';f.src=url;
+    f.onload=function(){if(frameEl!==f)return;try{var d=f.contentDocument,sc=d.createElement('script');sc.textContent=INJ;d.head.appendChild(sc);f.contentWindow.focus()}catch(e){}};
+    s.appendChild(f);return;
+  }
   fetch(url).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
     if(frameEl!==f)return;
     var inj='<style>#back,#panic{display:none!important}</style><script>'+INJ+'<\/script>';

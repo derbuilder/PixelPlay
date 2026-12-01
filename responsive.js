@@ -1,5 +1,5 @@
 /* ===== Geräte-Anpassung (Handy, Tablet, Desktop) und Touch-Steuerung ===== */
-var DEV='desktop',NOPAD=['d-whack','d-hoops','d-golf','d-gallery','d-bowling','d-stack','d-zig','p-cookie','p-blast','p-hook','p-stack','p-paper','m-connect4','m-react','m-hockey','m-mathq','m-typing','m-potato','m-memory','m-arsenal'],PADWASD=['m-shooter'],WM={ArrowUp:'KeyW',ArrowLeft:'KeyA',ArrowDown:'KeyS',ArrowRight:'KeyD'};
+var DEV='desktop',NOPAD=['d-whack','d-hoops','d-golf','d-gallery','d-bowling','d-stack','d-zig','p-cookie','p-blast','p-hook','p-stack','p-paper','m-connect4','m-react','m-hockey','m-mathq','m-typing','m-potato','m-memory','m-arsenal','m-blitz'],PADWASD=['m-shooter'],WM={ArrowUp:'KeyW',ArrowLeft:'KeyA',ArrowDown:'KeyS',ArrowRight:'KeyD'};
 function detect(){
   var coarse=window.matchMedia&&matchMedia('(pointer:coarse)').matches,m=Math.min(innerWidth,innerHeight);
   DEV=coarse?(m<600?'phone':'tablet'):'desktop';
