@@ -37,7 +37,6 @@ const catalog=[
 {id:'m-typing',name:'Tipp-Rennen',cat:'Multiplayer',tags:['Multiplayer', 'Geschick'],emoji:'⌨️',desc:'Tippe den Satz schneller als die anderen.',colors:['#0f3a4a','#2aa0b0'],src:'mp',start:'typing',mp:{min:2,max:6,solo:3},isNew:true},
 {id:'m-potato',name:'Heiße Kartoffel',cat:'Multiplayer',tags:['Multiplayer', 'Action'],emoji:'💣',desc:'Wirf die Bombe weiter, bevor sie platzt.',colors:['#5a2a0f','#e0742a'],src:'mp',start:'potato',mp:{min:3,max:6,solo:4},isNew:true},
 {id:'m-memory',name:'Memory-Duell',cat:'Multiplayer',tags:['Multiplayer', 'Puzzle'],emoji:'🃏',desc:'Finde mehr Paare als deine Gegner.',colors:['#2a1a5a','#7a5ae0'],src:'mp',start:'memoryduel',mp:{min:2,max:4,solo:2},isNew:true},
-{id:'m-arsenal',name:'Poly Arsenal',cat:'Multiplayer',tags:['Multiplayer','3D','Action'],emoji:'🔫',desc:'3D-Ego-Shooter mit Shop, Granaten und Online-Code.',colors:['#4a1a14','#e0603a'],src:'ars',mp:{min:1,max:8,solo:1,live:true},isNew:true},
 {id:'m-blitz',name:'Blitz Arena',cat:'Multiplayer',tags:['Multiplayer','3D','Action'],emoji:'💥',desc:'Godot-3D-Shooter für bis zu 6 Spieler: Jeder gegen jeden, Teams oder Koop gegen Roboter.',colors:['#10264a','#2ad0e0'],src:'gd',direct:true,isNew:true},
 {id:'d-arena',name:'Arena-Flucht',cat:'3D',tags:['3D', 'Action'],emoji:'🧊',desc:'Münzen sammeln, Würfeln entkommen.',colors:['#1a4a30','#3aa86a'],src:'a3d',start:'arena'},
 {id:'poly',name:'Poly Rush',cat:'Rennen',tags:['Rennen', '3D'],emoji:'🏁',desc:'Low-Poly-Zeitfahren auf 3 Strecken.',colors:['#4a2418','#d0643a'],src:'poly'},
@@ -102,7 +101,7 @@ var INJ='(function(){var r=window.requestAnimationFrame.bind(window),ov=null;win
 'addEventListener("keydown",function(e){var nb=window.__nobs,sh=window.__shoot;if((e.code=="Digit0"||e.code=="Numpad0")&&(!nb||e.ctrlKey)){try{document.exitPointerLock()}catch(x){}e.stopImmediatePropagation();e.preventDefault();parent.postMessage({pp:1,k:"panic"},"*")}else if((e.code=="Backspace"&&!nb&&!sh)||(e.code=="Escape"&&!sh)){e.stopImmediatePropagation();e.preventDefault();parent.postMessage({pp:1,k:"close"},"*")}else if(e.code=="KeyP"&&!e.repeat&&!nb&&!sh){pz(!window.__pz)}},true);'+
 'addEventListener("blur",function(){if(!window.__live)pz(true)});'+
 'try{if(parent.__frameInit)parent.__frameInit(window)}catch(e){}})();';
-var FILES={gd:'games/blitz-arena/index.html',ars:'games/arsenal.html',mp:'games/multi.html',a3d:'games/arcade-3d.html',pa:'games/pausen-arcade.html',poly:'games/poly-rush.html',ns:'games/neon-survivor.html',tk:'games/turbo-kick.html'};
+var FILES={gd:'games/blitz-arena/index.html',mp:'games/multi.html',a3d:'games/arcade-3d.html',pa:'games/pausen-arcade.html',poly:'games/poly-rush.html',ns:'games/neon-survivor.html',tk:'games/turbo-kick.html'};
 function mountFrame(gm,s){
   var f=document.createElement('iframe'),url=FILES[gm.src],done=false;f.title=gm.name;f.setAttribute('allow','fullscreen');
   frameEl=f;s.className='stage';s.innerHTML='<div class="gamebox"><p>Lade …</p></div>';
